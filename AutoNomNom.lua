@@ -4,7 +4,7 @@
 AutoNomNom = {
     Name = "AutoNomNom_DEV",
     Author = "@Tim-P",
-    Version = 1.00,
+    Version = "1.01",
     SettingsVersion = 1.0,
     SettingsName = "AutoNomNom_SavedVariables_dev",
 }
@@ -527,7 +527,7 @@ local function CreateSettingsPanel()
         name = "AutoNomNom",
         displayName = "AutoNomNom",
         author = "Tim-P",
-        version = "1.0",
+        version = nn.Version,
         registerForRefresh = true,
         registerForDefaults = true,
     }
@@ -738,7 +738,7 @@ end
 
 function nn.RunReleaseUnitTests()
     local releaseSuite = nn.Diagnostics.releaseSuite
-    local version = string.format("%.2f", nn.Version)
+    local version = nn.Version
     releaseSuite.testReports = GetTimeStamp() .. " | " .. version .. " | IN PROGRESS"
 
     local passed, total = nn.UnitTests.ReleaseSuite()

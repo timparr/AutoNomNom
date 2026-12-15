@@ -7,6 +7,7 @@
 ## Title: AutoNomNom [DEV]
 ## Description: This addon automatically eats or drinks for you.
 ## Version: 1.01
+## AddOnVersion: 10100
 ## SavedVariables: AutoNomNom_SavedVariables_dev AutoNomNom_Diagnostics
 ## DependsOn: LibFoodDrinkBuff LibAddonMenu-2.0
 ## Author: Tim-P
