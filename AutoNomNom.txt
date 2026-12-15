@@ -4,11 +4,11 @@
 ; States and/or other countries. All rights reserved.
 ; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
 
-## Title: AutoNomNom [DEV]
+## Title: AutoNomNom
 ## Description: This addon automatically eats or drinks for you.
 ## Version: 1.1.0
 ## AddOnVersion: 10100
-## SavedVariables: AutoNomNom_SavedVariables_dev AutoNomNom_Diagnostics
+## SavedVariables: AutoNomNom_SavedVariables AutoNomNom_Diagnostics
 ## DependsOn: LibFoodDrinkBuff LibAddonMenu-2.0
 ## Author: Tim-P
 ## APIVersion: 101050 101051

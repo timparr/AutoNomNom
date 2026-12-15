@@ -2,11 +2,11 @@
 -- Author: Tim-P
 
 AutoNomNom = {
-    Name = "AutoNomNom_DEV",
+    Name = "AutoNomNom",
     Author = "@Tim-P",
     Version = "1.1.0",
     SettingsVersion = 1.0,
-    SettingsName = "AutoNomNom_SavedVariables_dev",
+    SettingsName = "AutoNomNom_SavedVariables",
 }
 local nn = AutoNomNom
 
