@@ -4,7 +4,7 @@
 AutoNomNom = {
     Name = "AutoNomNom_DEV",
     Author = "@Tim-P",
-    Version = "1.01",
+    Version = "1.1.0",
     SettingsVersion = 1.0,
     SettingsName = "AutoNomNom_SavedVariables_dev",
 }
