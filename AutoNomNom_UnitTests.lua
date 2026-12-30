@@ -131,6 +131,26 @@ local testCases = {
             })
         end,
     },
+    {
+        name = "the timer runs, also in debug mode",
+        run = function()
+            return nn.lastLoopTime ~= nil and GetFrameTimeSeconds() - nn.lastLoopTime <= 5
+        end,
+    },
+    {
+        name = "settings saved under a name are copied to the ID once",
+        run = function()
+            local account = { ["Name"] = { ["Character"] = { version = 1, foodLink = "old food" } } }
+            local savedVariables = { ["Default"] = { ["@Test"] = account } }
+            nn.UnitTests.CopySettingsFromNameToId(savedVariables, "@Test", "1", "Name", nil)
+            local copied = account["1"]["CharacterById"]
+            local isCopied = copied.foodLink == "old food"
+            copied.foodLink = "new food"
+            nn.UnitTests.CopySettingsFromNameToId(savedVariables, "@Test", "1", "Name", nil)
+            return isCopied and account["1"]["CharacterById"].foodLink == "new food"
+                and account["Name"]["Character"].foodLink == "old food"
+        end,
+    },
 }
 
 local performanceIterations = 1000

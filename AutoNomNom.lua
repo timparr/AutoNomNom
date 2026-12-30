@@ -7,6 +7,8 @@ AutoNomNom = {
     Version = "1.1.0",
     SettingsVersion = 1.0,
     SettingsName = "AutoNomNom_SavedVariables",
+    CharacterNameNamespace = "Character", -- until 1.1.0, under the character's name
+    CharacterIdNamespace = "CharacterById",
 }
 local nn = AutoNomNom
 
@@ -60,7 +62,6 @@ local consumed_message_delay = 2000 -- milliseconds
 local food_buffer_seconds_min = 0 -- seconds
 local food_buffer_seconds_max = 600 -- seconds (was 600)
 local context_menu_label_on = "NomNom Next"
-local context_menu_delay = 50
 local update_sound = SOUNDS.DIALOG_ACCEPT
 local placeholder_buff_time_remaining = "{{Buff Time Remaining}}"
 
@@ -462,33 +463,39 @@ end
 ----------------------------------
 --			Main Loop			--
 ----------------------------------
-local function DoLoop()
+-- showSteps: /autonomnomloop prints each step. The timer doesn't, as that would fill the chat every second in debug mode.
+local function DoLoop(showSteps)
+	local function ShowStep(step)
+		if showSteps then DebugMessage("LOOP: " .. step) end
+	end
+
 --Get the state		
-	DebugMessage("LOOP: GetState()")
+	ShowStep("GetState()")
 	GetState()
 	--If the buff has changed, discover what food was just eaten, record it
-	DebugMessage("LOOP: OnBuffChanged()")
+	ShowStep("OnBuffChanged()")
 	if nn.State.buffChanged then OnBuffChanged() end
 	--if we are not auto-eating then break;	
 	if not nn.character.isAutoEatFood then return end --don't bother with any thing else	
 	--if we have any issues with the setup, then warn the user. Remember warning them so we don't spam
-	DebugMessage("LOOP: CheckFoodStores")
+	ShowStep("CheckFoodStores")
 	CheckFoodStores()	
 	--if it is time to autoeat, then do that
-	DebugMessage("LOOP: AutoEat()")
+	ShowStep("AutoEat()")
 	AutoEat()
 end
 
 local function OnUpdateTimer()
-
-	if not nn.accountWide.debugEnabled then DoLoop() end
+	DoLoop(false)
+	nn.lastLoopTime = GetFrameTimeSeconds()
 end
 
 ----------------------------------
 -- Context Menu Integration
 ----------------------------------
-local function AddContextMenuItem(rowControl)
-    local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(rowControl)
+-- LibCustomMenu calls this while the game builds the menu, and the game then shows it.
+local function AddContextMenuItem(inventorySlot)
+    local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(inventorySlot)
     if not bagId or not slotIndex then return end
 
     local itemType = GetItemType(bagId, slotIndex)
@@ -505,14 +512,6 @@ local function AddContextMenuItem(rowControl)
             PlaySound(update_sound)
         end,
         MENU_ADD_OPTION_LABEL)
-
-    ShowMenu()
-end
-
-local function AddContextMenuItemWithDelay(rowControl)
-    zo_callLater(function()
-        AddContextMenuItem(rowControl)
-    end, context_menu_delay)
 end
 
 ----------------------------------
@@ -643,13 +642,46 @@ local function InitializeDiagnostics()
     nn.Diagnostics = diagnostics
 end
 
+-- Until 1.1.0 a character's settings were stored under its name. The first time a character logs in with a newer version,
+-- they are copied to its ID. The entry under the name stays: a character with the same name on the other megaserver may
+-- still need it, as both servers share this file. The ID has a namespace of its own, or ZO_SavedVars would move the entry
+-- under the name over the newer one at every login.
+local function CopySettingsFromNameToId(savedVariables, displayName, characterId, characterName, oldCharacterName)
+	local account = savedVariables and savedVariables["Default"] and savedVariables["Default"][displayName]
+	if not account then return end
+	if account[characterId] and account[characterId][nn.CharacterIdNamespace] then return end
+
+	local function GetSettingsByName(name)
+		local settings = account[name] and account[name][nn.CharacterNameNamespace]
+		if settings ~= nil and type(settings) ~= "table" then
+			UserError("The settings saved for " .. name .. " are damaged, so they are not used.")
+			return nil
+		end
+		return settings
+	end
+
+	-- After a rename the settings are still under the old name. An entry under the new name would be another character's.
+	local settings = oldCharacterName and GetSettingsByName(oldCharacterName) or GetSettingsByName(characterName)
+	if not settings then return end
+
+	account[characterId] = account[characterId] or {}
+	account[characterId][nn.CharacterIdNamespace] = ZO_DeepTableCopy(settings)
+end
+nn.UnitTests.CopySettingsFromNameToId = CopySettingsFromNameToId
+
+local function LoadCharacterSettings()
+	local oldCharacterName = NAME_CHANGE:DidNameChange() and NAME_CHANGE:GetOldCharacterName() or nil
+	CopySettingsFromNameToId(_G[nn.SettingsName], GetDisplayName(), GetCurrentCharacterId(), GetUnitName("player"), oldCharacterName)
+	return ZO_SavedVars:NewCharacterIdSettings(nn.SettingsName, nn.SettingsVersion, nn.CharacterIdNamespace, nn.defaultsCharacter)
+end
+
 local function Initialize()
     InitializeDiagnostics()
 	nn.accountWide = ZO_SavedVars:NewAccountWide(nn.SettingsName,nn.SettingsVersion,"Account",nn.defaultsAccount)
-	nn.character = ZO_SavedVars:NewCharacterNameSettings(nn.SettingsName,nn.SettingsVersion,"Character",nn.defaultsCharacter)
+	nn.character = LoadCharacterSettings()
 	CreateSettingsPanel()
     
-	SLASH_COMMANDS["/autonomnomloop"] = DoLoop
+	SLASH_COMMANDS["/autonomnomloop"] = function() DoLoop(true) end
 
 	ZO_CreateStringId("SI_BINDING_NAME_AUTONOMNOM_DEBUG", "AutoNomNom Debug Hotkey")
 	ZO_CreateStringId("SI_BINDING_NAME_AUTONOMNOM_AUTOEAT_ON", "Enable NomNom")
@@ -660,8 +692,11 @@ local function Initialize()
 	GetState()
 	nn.lastAbilityId = nn.State.abilityId
 	
-    EVENT_MANAGER:RegisterForUpdate(nn.name, update_timer_period, OnUpdateTimer)
-	ZO_PreHook("ZO_InventorySlot_ShowContextMenu", AddContextMenuItemWithDelay)
+	LibCustomMenu:RegisterContextMenu(AddContextMenuItem, LibCustomMenu.CATEGORY_LATE)
+
+	if not EVENT_MANAGER:RegisterForUpdate(nn.Name, update_timer_period, OnUpdateTimer) then
+		error("AutoNomNom could not start its timer")
+	end
 end
 
 local function OnAddOnLoaded(eventCode, name)
