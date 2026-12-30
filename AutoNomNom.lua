@@ -69,28 +69,28 @@ local placeholder_buff_time_remaining = "{{Buff Time Remaining}}"
 --		Messaging			--
 ----------------------------------
 --todo - move these to utils now
-function DebugMessage(message)
+local function DebugMessage(message)
     if nn.accountWide.debugEnabled then
         d("|c4FC3F7AutoNomNom (DEBUG):|r " .. message)
     end
 end
 
-function UserMessage(message, alert)
+local function UserMessage(message, alert)
 	if (message) then d("|cFFFFFFAutoNomNom: |r" .. message) end
 	if (alert) then nn.Utils.ShowAlertSmall("|cFFFFFFAutoNomNom: " .. alert .. "|r") end
 end
 
-function UserError(message, alert)	
+local function UserError(message, alert)	
     if (message) then d("|cFF5252AutoNomNom: |r" .. message) end
 	if (alert) then nn.Utils.ShowAlertSmall("|cFF5252AutoNomNom: " .. alert .. "|r") end
 end
 
-function UserWarning(message, alert)
+local function UserWarning(message, alert)
 	if (message) then d("|cFFEB3BAutoNomNom: |r" .. message) end
 	if (alert) then nn.Utils.ShowAlertSmall("|cFFEB3BAutoNomNom: " .. alert .. "|r") end
 end
 
-function ShowSnapshot(snap)
+function nn.ShowSnapshot(snap)
     if not snap then
         DebugMessage("Snapshot is nil")
         return
