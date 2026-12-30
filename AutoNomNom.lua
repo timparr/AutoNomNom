@@ -331,7 +331,7 @@ local function CheckFoodStores()
 			messageText = "You don't have any " .. nn.character.foodLink .. " in your bag, and time is running out. You only have " .. placeholder_buff_time_remaining .. " left!"
 			messageShort = "You are out of " .. nn.character.foodLink .. "  and only have " .. placeholder_buff_time_remaining .. " left!"
 		else		
-			messageText = "Uh oh! You asked me to keep you topped up with " .. nn.character.foodLink .. ", but you donât have any left in your bag. Better restock before you go hungry. (Just saying)"
+			messageText = "Uh oh! You asked me to keep you topped up with " .. nn.character.foodLink .. ", but you don’t have any left in your bag. Better restock before you go hungry. (Just saying)"
 			messageShort = "You are out of " .. nn.character.foodLink .. "  you still have " .. placeholder_buff_time_remaining .. " left"
 		end
         messageImportance = "urgent"
@@ -395,7 +395,7 @@ local function GetState(fullDebug)
     nn.State.abilityId = abilityId
 
     ----------------------------------------------------------------
-    -- 2. Buff change detection (pure data, no sideâeffects)
+    -- 2. Buff change detection (pure data, no side‑effects)
     ----------------------------------------------------------------
     if buffActive then
         if nn.lastAbilityId ~= abilityId then
@@ -534,7 +534,7 @@ local function CreateSettingsPanel()
 
 	local optionsData = {
 
-		-- Accountâwide Debug Mode
+		-- Account‑wide Debug Mode
 		{
 			type = "header",
 			name = "Account Settings",
@@ -562,7 +562,7 @@ local function CreateSettingsPanel()
 		{
 			type = "slider",
 			name = "Auto-Eat Warning Interval",
-			tooltip = "How often AutoNomNom should remind you that it cannot autoâeat because you have no food.",
+			tooltip = "How often AutoNomNom should remind you that it cannot auto‑eat because you have no food.",
 			min = 10,
 			max = 1200,
 			getFunc = function() return nn.accountWide.autoEatFailureWarningIntervalSeconds end,
@@ -582,7 +582,7 @@ local function CreateSettingsPanel()
 			type = "divider",
 		},
 
-		-- Characterâspecific settings
+		-- Character‑specific settings
 		{
 			type = "header",
 			name = "Character Settings",
