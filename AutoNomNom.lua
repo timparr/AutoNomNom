@@ -261,7 +261,7 @@ local function EatFood()
     end	
 end
 
-local function AutoEat()
+local function AutoEat(showStep)
 	--can the player eat right now?
    if not nn.character.isAutoEatFood then return end --addon disabled
    if not IsUnitAbleToUseFood(player_unit_tag) then return end --not allowed to eat
@@ -275,16 +275,15 @@ local function AutoEat()
 		--in this case the character may have eaten but the buff isn't showing yet, so we defer until the next tick, then eat if it is still the case that there is no food buff active.
         if not isEatOnNextUpdate then
             isEatOnNextUpdate = true
-			DebugMessage("AutoEat Set EatOnNextUpdate TRUE and Quit.")
+			showStep("AutoEat Set EatOnNextUpdate TRUE and Quit.")
 			return
 		end			
     end
 	
     isEatOnNextUpdate = false
-	DebugMessage("AutoEat Set EatOnNextUpdate FALSE")
+	showStep("AutoEat Set EatOnNextUpdate FALSE")
 	
-	DebugMessage("Eating Food")
-    EatFood()  
+    if EatFood() then DebugMessage("Eating Food") end
 end
 
  local function CheckFoodStores_GetSendLevel(messageImportance, messageText, warningInterval)
@@ -482,7 +481,7 @@ local function DoLoop(showSteps)
 	CheckFoodStores()	
 	--if it is time to autoeat, then do that
 	ShowStep("AutoEat()")
-	AutoEat()
+	AutoEat(ShowStep)
 end
 
 local function OnUpdateTimer()
