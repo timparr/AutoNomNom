@@ -132,7 +132,7 @@ local testCases = {
         end,
     },
     {
-        name = "the timer runs, also in debug mode",
+        name = "the timer has run in the last few seconds",
         run = function()
             return nn.lastLoopTime ~= nil and GetFrameTimeSeconds() - nn.lastLoopTime <= 5
         end,

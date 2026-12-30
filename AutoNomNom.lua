@@ -659,7 +659,7 @@ local function CopySettingsFromNameToId(savedVariables, displayName, characterId
 		return settings
 	end
 
-	-- After a rename the settings are still under the old name. An entry under the new name would be another character's.
+	-- After a rename the settings are still under the old name. An entry under the new name is probably another character's, so it comes second.
 	local settings = oldCharacterName and GetSettingsByName(oldCharacterName) or GetSettingsByName(characterName)
 	if not settings then return end
 
